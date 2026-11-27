@@ -121,6 +121,7 @@ final class GeminiClient {
         this.context = context;
         this.apiKey = apiKey;
         this.client = baseClient.newBuilder()
+                .dns(new FallbackDns(baseClient))
                 .connectTimeout(15, TimeUnit.SECONDS)
                 .readTimeout(45, TimeUnit.SECONDS)
                 .callTimeout(60, TimeUnit.SECONDS)
