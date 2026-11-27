@@ -40,10 +40,10 @@
     <!-- Video screen and player -->
     <string name="content_filter_checking" translatable="false">🔍 בודק את הסרטון…</string>
     <string name="content_filter_checking_progress" translatable="false">🔍 בודק את הסרטון…\n%1$d מתוך %2$d תמונות</string>
-    <string name="content_filter_blocked" translatable="false">🚫 הסרטון נחסם\n%1$s</string>
+    <string name="content_filter_blocked" translatable="false">🚫 הסרטון נחסם\n%1$s\nאפשר להשמיע אותו כאודיו בלבד (כפתור האוזניות)</string>
     <string name="content_filter_error" translatable="false">⚠️ הבדיקה נכשלה\n%1$s\n\nהקש כאן כדי לנסות שוב</string>
     <string name="content_filter_toast_checking" translatable="false">הסרטון עדיין בבדיקה</string>
-    <string name="content_filter_toast_blocked" translatable="false">🚫 הסרטון נחסם על ידי הסינון</string>
+    <string name="content_filter_toast_blocked" translatable="false">🚫 הסרטון נחסם. אפשר להשמיע כאודיו בלבד (כפתור האוזניות)</string>
     <string name="content_filter_player_blocked" translatable="false">🚫 \"%1$s\" נחסם: %2$s</string>
 
     <!-- Reasons -->

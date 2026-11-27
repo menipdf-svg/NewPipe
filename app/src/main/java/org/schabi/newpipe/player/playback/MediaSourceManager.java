@@ -29,6 +29,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.BooleanSupplier;
 
 import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 import io.reactivex.rxjava3.core.Observable;
@@ -127,15 +128,31 @@ public class MediaSourceManager {
 
     private final Handler removeMediaSourceHandler = new Handler();
 
+    @NonNull
+    private final BooleanSupplier audioOnlyChecker;
+
     public MediaSourceManager(@NonNull final PlaybackListener listener,
                               @NonNull final PlayQueue playQueue) {
-        this(listener, playQueue, 400L,
+        this(listener, playQueue, () -> false);
+    }
+
+    /**
+     * @param listener         the player that gets the media sources
+     * @param playQueue        the queue to load
+     * @param audioOnlyChecker tells whether the player only plays audio, which needs no content
+     *                         check because no picture of the video is ever shown
+     */
+    public MediaSourceManager(@NonNull final PlaybackListener listener,
+                              @NonNull final PlayQueue playQueue,
+                              @NonNull final BooleanSupplier audioOnlyChecker) {
+        this(listener, playQueue, audioOnlyChecker, 400L,
                 /*playbackNearEndGapMillis=*/TimeUnit.MILLISECONDS.convert(30, TimeUnit.SECONDS),
                 /*progressUpdateIntervalMillis*/TimeUnit.MILLISECONDS.convert(2, TimeUnit.SECONDS));
     }
 
     private MediaSourceManager(@NonNull final PlaybackListener listener,
                                @NonNull final PlayQueue playQueue,
+                               @NonNull final BooleanSupplier audioOnlyChecker,
                                final long loadDebounceMillis,
                                final long playbackNearEndGapMillis,
                                final long progressUpdateIntervalMillis) {
@@ -150,6 +167,7 @@ public class MediaSourceManager {
 
         this.playbackListener = listener;
         this.playQueue = playQueue;
+        this.audioOnlyChecker = audioOnlyChecker;
 
         this.playbackNearEndGapMillis = playbackNearEndGapMillis;
         this.progressUpdateIntervalMillis = progressUpdateIntervalMillis;
@@ -423,8 +441,11 @@ public class MediaSourceManager {
 
     private Single<ManagedMediaSource> getLoadedMediaSource(@NonNull final PlayQueueItem stream) {
         return stream.getStream()
-                // content filter: the stream is only resolved once it was approved
-                .flatMap(ContentFilter::gate)
+                // content filter: the stream is only resolved once it was approved, except
+                // when only the audio is played (e.g. for videos that were blocked)
+                .flatMap(info -> audioOnlyChecker.getAsBoolean()
+                        ? Single.just(info)
+                        : ContentFilter.gate(info))
                 .map(streamInfo -> Optional
                         .ofNullable(playbackListener.sourceOf(stream, streamInfo))
                         .<ManagedMediaSource>flatMap(source ->

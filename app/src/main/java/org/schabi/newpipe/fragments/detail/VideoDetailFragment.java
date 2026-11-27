@@ -1084,8 +1084,24 @@ public final class VideoDetailFragment
         }
     }
 
+    /**
+     * Like {@link #isAllowedByContentFilter()}, but a video that the filter blocked may still be
+     * played as audio only, because then no picture of it is shown.
+     *
+     * @return {@code true} if the audio of the current video may be played
+     */
+    private boolean isAudioAllowedByContentFilter() {
+        if (currentInfo != null) {
+            final FilterResult cached = ContentFilter.getCachedResult(activity, currentInfo);
+            if (cached != null && cached.getStatus() == FilterResult.Status.BLOCKED) {
+                return true;
+            }
+        }
+        return isAllowedByContentFilter();
+    }
+
     private void openBackgroundPlayer(final boolean append) {
-        if (!isAllowedByContentFilter()) {
+        if (!isAudioAllowedByContentFilter()) {
             return;
         }
         final boolean useExternalAudioPlayer = PreferenceManager
