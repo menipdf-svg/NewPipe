@@ -17,7 +17,6 @@ import java.util.concurrent.TimeUnit;
 
 import okhttp3.Dns;
 import okhttp3.OkHttpClient;
-import okhttp3.Request;
 import okhttp3.Response;
 
 /**
@@ -70,7 +69,8 @@ final class FallbackDns implements Dns {
     private List<InetAddress> resolve(@NonNull final String resolver,
                                       @NonNull final String hostname)
             throws IOException, JSONException {
-        final Request request = new Request.Builder()
+        // fully qualified: inside a Dns implementation, "Request" means okhttp3.Dns.Request
+        final okhttp3.Request request = new okhttp3.Request.Builder()
                 .url(resolver + hostname)
                 .header("Accept", "application/dns-json")
                 .build();
