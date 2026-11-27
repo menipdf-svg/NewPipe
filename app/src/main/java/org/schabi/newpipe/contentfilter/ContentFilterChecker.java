@@ -164,9 +164,14 @@ final class ContentFilterChecker {
                     }
                     if (!verdict.getHits().isEmpty()) {
                         final int hit = verdict.getHits().get(0) - 1; // Gemini counts from 1
-                        final FrameRef frame =
-                                sentFrames.get(Math.max(0, Math.min(hit, sentFrames.size() - 1)));
-                        return FilterResult.blocked(frame.describe(context));
+                        Log.i(TAG, "Hit index " + hit + " of " + sentFrames.size()
+                                + " sent frames in this batch");
+                        if (hit < 0 || hit >= sentFrames.size()) {
+                            // Gemini's numbering is not trustworthy here, so do not guess
+                            return FilterResult.blocked(context.getString(
+                                    R.string.content_filter_reason_found_generic));
+                        }
+                        return FilterResult.blocked(sentFrames.get(hit).describe(context));
                     }
                 }
 

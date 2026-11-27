@@ -49,6 +49,7 @@
     <!-- Reasons -->
     <string name="content_filter_reason_blocked_before" translatable="false">הסרטון נחסם בבדיקה קודמת</string>
     <string name="content_filter_reason_found_at" translatable="false">נמצאה אישה בזמן %1$s</string>
+    <string name="content_filter_reason_found_generic" translatable="false">נמצאה אישה בתמונות הסרטון</string>
     <string name="content_filter_reason_found_thumbnail" translatable="false">נמצאה אישה בתמונה הממוזערת</string>
     <string name="content_filter_reason_unverifiable" translatable="false">אי אפשר לבדוק את הסרטון הזה (אין לו תמונות תצוגה מקדימה)</string>
     <string name="content_filter_reason_unsafe" translatable="false">הסרטון סומן כתוכן לא הולם</string>
