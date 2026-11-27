@@ -13,6 +13,9 @@ import org.schabi.newpipe.R;
 
 import java.io.IOException;
 import java.io.InterruptedIOException;
+import java.net.ConnectException;
+import java.net.SocketTimeoutException;
+import java.net.UnknownHostException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -33,10 +36,10 @@ import okhttp3.Response;
 final class GeminiClient {
     private static final String TAG = "GeminiClient";
 
-    /** Always points to Google's newest Flash model. */
-    static final String DEFAULT_MODEL = "gemini-flash-latest";
+    /** Always points to Google's newest Flash-Lite model: fast and with the most free quota. */
+    static final String DEFAULT_MODEL = "gemini-flash-lite-latest";
     /** Used when the preferred model is unavailable or out of free quota. */
-    private static final String FALLBACK_MODEL = "gemini-flash-lite-latest";
+    private static final String FALLBACK_MODEL = "gemini-flash-latest";
 
     private static final String ENDPOINT =
             "https://generativelanguage.googleapis.com/v1beta/models/";
@@ -86,8 +89,18 @@ final class GeminiClient {
     /**
      * Thrown when a model cannot be used right now, so the next model should be tried.
      */
-    private static final class ModelUnavailableException extends IOException {
+    private static class ModelUnavailableException extends IOException {
         ModelUnavailableException(final String message) {
+            super(message);
+        }
+    }
+
+    /**
+     * Thrown when a model rejected the request (HTTP 400), e.g. because it does not support
+     * the thinking level option, so the request should be sent again without it.
+     */
+    private static final class BadRequestException extends ModelUnavailableException {
+        BadRequestException(final String message) {
             super(message);
         }
     }
@@ -108,8 +121,9 @@ final class GeminiClient {
         this.context = context;
         this.apiKey = apiKey;
         this.client = baseClient.newBuilder()
-                .readTimeout(90, TimeUnit.SECONDS)
-                .callTimeout(120, TimeUnit.SECONDS)
+                .connectTimeout(15, TimeUnit.SECONDS)
+                .readTimeout(45, TimeUnit.SECONDS)
+                .callTimeout(60, TimeUnit.SECONDS)
                 .build();
 
         final Set<String> modelSet = new LinkedHashSet<>();
@@ -132,14 +146,27 @@ final class GeminiClient {
     @NonNull
     Verdict findWomen(@NonNull final List<byte[]> jpegs, final boolean strict)
             throws IOException {
-        final String body = buildRequest(jpegs, strict);
+        // minimal thinking makes the answer much faster; models that don't support the option
+        // reject it, and then get the same request without it
+        final String fastBody = buildRequest(jpegs, strict, true);
+        final String plainBody = buildRequest(jpegs, strict, false);
         IOException lastError = null;
         for (final String model : models) {
             try {
-                return send(model, body, jpegs.size());
+                try {
+                    return send(model, fastBody, jpegs.size());
+                } catch (final BadRequestException e) {
+                    Log.w(TAG, "Model " + model + " rejected thinking config, retrying without");
+                    return send(model, plainBody, jpegs.size());
+                }
             } catch (final ModelUnavailableException e) {
                 Log.w(TAG, "Model " + model + " unavailable: " + e.getMessage());
                 lastError = e;
+            } catch (final UnknownHostException | ConnectException
+                           | SocketTimeoutException e) {
+                // no point in trying other models: the server itself cannot be reached
+                throw new IOException(
+                        context.getString(R.string.content_filter_error_network), e);
             }
         }
         throw lastError != null
@@ -174,7 +201,11 @@ final class GeminiClient {
                     || code == HTTP_UNAUTHORIZED || code == HTTP_FORBIDDEN) {
                 throw new IOException(context.getString(R.string.content_filter_error_bad_key));
             }
-            if (code == HTTP_NOT_FOUND || code == HTTP_BAD_REQUEST) {
+            if (code == HTTP_BAD_REQUEST) {
+                throw new BadRequestException(
+                        context.getString(R.string.content_filter_error_model, model));
+            }
+            if (code == HTTP_NOT_FOUND) {
                 throw new ModelUnavailableException(
                         context.getString(R.string.content_filter_error_model, model));
             }
@@ -219,8 +250,8 @@ final class GeminiClient {
     }
 
     @NonNull
-    private String buildRequest(@NonNull final List<byte[]> jpegs, final boolean strict)
-            throws IOException {
+    private String buildRequest(@NonNull final List<byte[]> jpegs, final boolean strict,
+                                final boolean minimalThinking) throws IOException {
         try {
             final JSONArray parts = new JSONArray();
             parts.put(new JSONObject().put("text", prompt(jpegs.size(), strict)));
@@ -236,6 +267,9 @@ final class GeminiClient {
             final JSONObject config = new JSONObject()
                     .put("temperature", 0)
                     .put("responseMimeType", "application/json");
+            if (minimalThinking) {
+                config.put("thinkingConfig", new JSONObject().put("thinkingLevel", "minimal"));
+            }
             return new JSONObject()
                     .put("contents", new JSONArray().put(content))
                     .put("generationConfig", config)

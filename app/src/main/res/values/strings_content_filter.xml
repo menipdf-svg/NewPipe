@@ -8,7 +8,7 @@
     <string name="content_filter_strict_key" translatable="false">content_filter_strict</string>
     <string name="content_filter_block_unverifiable_key" translatable="false">content_filter_block_unverifiable</string>
     <string name="content_filter_clear_cache_key" translatable="false">content_filter_clear_cache</string>
-    <string name="content_filter_default_model" translatable="false">gemini-flash-latest</string>
+    <string name="content_filter_default_model" translatable="false">gemini-flash-lite-latest</string>
     <string name="content_filter_api_key_url" translatable="false">https://aistudio.google.com/apikey</string>
 
     <!-- Settings -->
@@ -56,4 +56,5 @@
     <string name="content_filter_error_bad_answer" translatable="false">התקבלה תשובה לא צפויה מ-Gemini</string>
     <string name="content_filter_error_download" translatable="false">לא הצלחתי להוריד תמונות מהסרטון</string>
     <string name="content_filter_error_generic" translatable="false">שגיאה לא ידועה</string>
+    <string name="content_filter_error_network" translatable="false">אין חיבור לשרת של Gemini (generativelanguage.googleapis.com). כנראה שסינון האינטרנט בטלפון חוסם את הכתובת הזאת, וצריך להוסיף אותה לרשימה הלבנה</string>
 </resources>
