@@ -5,17 +5,23 @@ import android.text.InputType;
 import android.text.TextUtils;
 import android.widget.Toast;
 
+import androidx.annotation.Nullable;
 import androidx.preference.EditTextPreference;
 import androidx.preference.Preference;
 
 import org.schabi.newpipe.R;
 import org.schabi.newpipe.contentfilter.ContentFilter;
+import org.schabi.newpipe.contentfilter.LogSharer;
 import org.schabi.newpipe.util.external_communication.ShareUtils;
+
+import io.reactivex.rxjava3.disposables.Disposable;
 
 /**
  * Settings of the content filter, which blocks videos that show women.
  */
 public class ContentFilterSettingsFragment extends BasePreferenceFragment {
+    @Nullable
+    private Disposable logSharing;
 
     @Override
     public void onCreatePreferences(final Bundle savedInstanceState, final String rootKey) {
@@ -69,5 +75,25 @@ public class ContentFilterSettingsFragment extends BasePreferenceFragment {
                             Toast.LENGTH_SHORT).show();
                     return true;
                 });
+
+        requirePreference(R.string.content_filter_share_logs_key)
+                .setOnPreferenceClickListener(preference -> {
+                    disposeLogSharing();
+                    logSharing = LogSharer.share(requireContext());
+                    return true;
+                });
+    }
+
+    @Override
+    public void onDestroy() {
+        disposeLogSharing();
+        super.onDestroy();
+    }
+
+    private void disposeLogSharing() {
+        if (logSharing != null) {
+            logSharing.dispose();
+            logSharing = null;
+        }
     }
 }

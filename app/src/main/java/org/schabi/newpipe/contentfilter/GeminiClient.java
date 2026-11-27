@@ -186,12 +186,15 @@ final class GeminiClient {
                 .build();
 
         for (int attempt = 0; attempt < 2; attempt++) {
+            final long startMillis = System.currentTimeMillis();
             final int code;
             final String text;
             try (Response response = client.newCall(request).execute()) {
                 code = response.code();
                 text = response.body().string();
             }
+            Log.i(TAG, "Gemini " + model + " -> HTTP " + code + " in "
+                    + (System.currentTimeMillis() - startMillis) + " ms");
 
             if (code >= 200 && code < 300) {
                 return parse(text, imageCount);
