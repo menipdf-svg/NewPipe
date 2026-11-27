@@ -58,6 +58,7 @@ public final class TabsJsonHelper {
             final var returnTabs = tabsArray.streamAsJsonObjects()
                     .map(Tab::from)
                     .filter(Objects::nonNull)
+                    .filter(tab -> !isLiveKiosk(tab))
                     .collect(Collectors.toUnmodifiableList());
 
             return returnTabs.isEmpty() ? getDefaultTabs() : returnTabs;
@@ -86,6 +87,14 @@ public final class TabsJsonHelper {
 
         jsonWriter.end();
         return jsonWriter.done();
+    }
+
+    /**
+     * The "live" tab is not offered, and removed from saved tabs.
+     */
+    private static boolean isLiveKiosk(final Tab tab) {
+        return tab instanceof Tab.KioskTab
+                && "live".equalsIgnoreCase(((Tab.KioskTab) tab).getKioskId());
     }
 
     public static List<Tab> getDefaultTabs() {

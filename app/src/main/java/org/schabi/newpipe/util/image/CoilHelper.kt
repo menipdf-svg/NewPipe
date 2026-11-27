@@ -20,6 +20,7 @@ import coil3.transform.Transformation
 import kotlin.math.min
 import org.schabi.newpipe.MainActivity
 import org.schabi.newpipe.R
+import org.schabi.newpipe.contentfilter.ImageFilter
 import org.schabi.newpipe.extractor.Image
 import org.schabi.newpipe.ktx.scale
 
@@ -70,6 +71,8 @@ object CoilHelper {
         target: Target
     ): Disposable {
         val url = ImageStrategy.choosePreferredImage(images)
+        // only used while playing, which means the video was approved already
+        ImageFilter.markAllowed(context, url)
         val request =
             getImageRequest(context, url, R.drawable.placeholder_thumbnail_video)
                 .target(target)
@@ -114,6 +117,8 @@ object CoilHelper {
         images: List<Image>
     ) {
         val url = ImageStrategy.choosePreferredImage(images)
+        // only shown after the content filter approved the video
+        ImageFilter.markAllowed(target.context, url)
         loadImageDefault(target, url, R.drawable.placeholder_thumbnail_video, false)
     }
 

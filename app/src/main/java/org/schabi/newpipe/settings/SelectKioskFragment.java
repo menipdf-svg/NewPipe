@@ -91,6 +91,9 @@ public class SelectKioskFragment extends DialogFragment {
         SelectKioskAdapter() throws Exception {
             for (final StreamingService service : NewPipe.getServices()) {
                 for (final String kioskId : service.getKioskList().getAvailableKiosks()) {
+                    if ("live".equalsIgnoreCase(kioskId)) {
+                        continue; // the live tab was removed
+                    }
                     final String name = String.format(getString(R.string.service_kiosk_string),
                             service.getServiceInfo().getName(),
                             KioskTranslator.getTranslatedKioskName(kioskId, getContext()));

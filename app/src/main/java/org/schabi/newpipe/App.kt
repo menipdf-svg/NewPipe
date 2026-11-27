@@ -27,6 +27,7 @@ import java.net.SocketException
 import org.acra.ACRA.init
 import org.acra.ACRA.isACRASenderServiceProcess
 import org.acra.config.CoreConfigurationBuilder
+import org.schabi.newpipe.contentfilter.ContentFilterImageInterceptor
 import org.schabi.newpipe.error.ReCaptchaActivity
 import org.schabi.newpipe.extractor.NewPipe
 import org.schabi.newpipe.extractor.downloader.Downloader
@@ -133,6 +134,7 @@ open class App :
         .crossfade(true)
         .components {
             add(OkHttpNetworkFetcherFactory(callFactory = DownloaderImpl.getInstance().client))
+            add(ContentFilterImageInterceptor(this@App))
         }.build()
 
     protected open fun getDownloader(): Downloader {

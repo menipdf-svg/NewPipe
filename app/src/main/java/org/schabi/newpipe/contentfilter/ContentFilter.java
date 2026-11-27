@@ -141,6 +141,7 @@ public final class ContentFilter {
                     .remove(PREF_BLOCKED_IDS)
                     .apply();
         }
+        ImageFilter.clear(context);
     }
 
     /*//////////////////////////////////////////////////////////////////////////

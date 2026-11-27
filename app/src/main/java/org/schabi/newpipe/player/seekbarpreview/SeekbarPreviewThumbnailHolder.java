@@ -14,6 +14,7 @@ import androidx.collection.SparseArrayCompat;
 import com.google.common.base.Stopwatch;
 
 import org.schabi.newpipe.App;
+import org.schabi.newpipe.contentfilter.ImageFilter;
 import org.schabi.newpipe.extractor.stream.Frameset;
 import org.schabi.newpipe.util.image.CoilHelper;
 
@@ -209,6 +210,8 @@ public class SeekbarPreviewThumbnailHolder {
 
             // Gets the bitmap within the timeout of 15 seconds imposed by default by OkHttpClient
             // Ensure that you are not running on the main thread, otherwise this will hang
+            // previews only exist for videos that the content filter approved
+            ImageFilter.markAllowed(App.getInstance(), url);
             final var bitmap = CoilHelper.INSTANCE.loadBitmapBlocking(App.getInstance(), url);
 
             if (sw != null) {
