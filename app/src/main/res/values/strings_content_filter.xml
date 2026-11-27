@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Preference keys -->
+    <string name="content_filter_enabled_key" translatable="false">content_filter_enabled</string>
+    <string name="content_filter_api_key_key" translatable="false">content_filter_gemini_api_key</string>
+    <string name="content_filter_get_key_key" translatable="false">content_filter_get_api_key</string>
+    <string name="content_filter_model_key" translatable="false">content_filter_gemini_model</string>
+    <string name="content_filter_strict_key" translatable="false">content_filter_strict</string>
+    <string name="content_filter_block_unverifiable_key" translatable="false">content_filter_block_unverifiable</string>
+    <string name="content_filter_clear_cache_key" translatable="false">content_filter_clear_cache</string>
+    <string name="content_filter_default_model" translatable="false">gemini-flash-latest</string>
+    <string name="content_filter_api_key_url" translatable="false">https://aistudio.google.com/apikey</string>
+
+    <!-- Settings -->
+    <string name="content_filter_title" translatable="false">סינון תוכן</string>
+    <string name="content_filter_summary" translatable="false">חסימת סרטונים שמופיעות בהם נשים</string>
+    <string name="content_filter_enabled_title" translatable="false">הפעל סינון</string>
+    <string name="content_filter_enabled_summary" translatable="false">כל סרטון נבדק לפני שאפשר לצפות בו: התמונה הממוזערת ותמונה אחת מכל דקה</string>
+    <string name="content_filter_api_key_title" translatable="false">מפתח Gemini API</string>
+    <string name="content_filter_api_key_set" translatable="false">מפתח מוגדר ✓</string>
+    <string name="content_filter_api_key_not_set" translatable="false">לא הוגדר מפתח, בלעדיו הסינון לא יעבוד</string>
+    <string name="content_filter_get_key_title" translatable="false">קבלת מפתח חינמי</string>
+    <string name="content_filter_get_key_summary" translatable="false">פותח את Google AI Studio ליצירת מפתח API חינמי</string>
+    <string name="content_filter_model_title" translatable="false">מודל Gemini</string>
+    <string name="content_filter_strict_title" translatable="false">החמרה</string>
+    <string name="content_filter_strict_summary" translatable="false">חסום גם כשלא בטוח אם מופיעה אישה</string>
+    <string name="content_filter_block_unverifiable_title" translatable="false">חסום סרטונים שאי אפשר לבדוק</string>
+    <string name="content_filter_block_unverifiable_summary" translatable="false">למשל שידורים חיים, שאין להם תמונות תצוגה מקדימה</string>
+    <string name="content_filter_clear_cache_title" translatable="false">נקה את רשימת הסרטונים שנבדקו</string>
+    <string name="content_filter_clear_cache_summary" translatable="false">כל הסרטונים ייבדקו מחדש בפעם הבאה</string>
+    <string name="content_filter_cache_cleared" translatable="false">הרשימה נוקתה</string>
+    <string name="content_filter_enable_needs_key" translatable="false">כדי שהסינון יעבוד צריך להזין מפתח Gemini</string>
+
+    <!-- Video screen and player -->
+    <string name="content_filter_checking" translatable="false">🔍 בודק את הסרטון…</string>
+    <string name="content_filter_checking_progress" translatable="false">🔍 בודק את הסרטון…\n%1$d מתוך %2$d תמונות</string>
+    <string name="content_filter_blocked" translatable="false">🚫 הסרטון נחסם\n%1$s</string>
+    <string name="content_filter_error" translatable="false">⚠️ הבדיקה נכשלה\n%1$s\n\nהקש כאן כדי לנסות שוב</string>
+    <string name="content_filter_toast_checking" translatable="false">הסרטון עדיין בבדיקה</string>
+    <string name="content_filter_toast_blocked" translatable="false">🚫 הסרטון נחסם על ידי הסינון</string>
+    <string name="content_filter_player_blocked" translatable="false">🚫 \"%1$s\" נחסם: %2$s</string>
+
+    <!-- Reasons -->
+    <string name="content_filter_reason_blocked_before" translatable="false">הסרטון נחסם בבדיקה קודמת</string>
+    <string name="content_filter_reason_found_at" translatable="false">נמצאה אישה בזמן %1$s</string>
+    <string name="content_filter_reason_found_thumbnail" translatable="false">נמצאה אישה בתמונה הממוזערת</string>
+    <string name="content_filter_reason_unverifiable" translatable="false">אי אפשר לבדוק את הסרטון הזה (אין לו תמונות תצוגה מקדימה)</string>
+    <string name="content_filter_reason_unsafe" translatable="false">הסרטון סומן כתוכן לא הולם</string>
+
+    <!-- Errors -->
+    <string name="content_filter_error_no_key" translatable="false">לא הוגדר מפתח Gemini. יש להזין אותו בהגדרות ← סינון תוכן</string>
+    <string name="content_filter_error_bad_key" translatable="false">מפתח ה-API של Gemini לא תקין</string>
+    <string name="content_filter_error_quota" translatable="false">מכסת השימוש החינמית של Gemini נגמרה כרגע, נסה שוב מאוחר יותר</string>
+    <string name="content_filter_error_model" translatable="false">המודל %1$s לא זמין</string>
+    <string name="content_filter_error_server" translatable="false">שגיאה משרת Gemini (%1$d)</string>
+    <string name="content_filter_error_bad_answer" translatable="false">התקבלה תשובה לא צפויה מ-Gemini</string>
+    <string name="content_filter_error_download" translatable="false">לא הצלחתי להוריד תמונות מהסרטון</string>
+    <string name="content_filter_error_generic" translatable="false">שגיאה לא ידועה</string>
+</resources>

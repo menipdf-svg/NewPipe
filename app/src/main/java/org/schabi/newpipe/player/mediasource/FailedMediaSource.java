@@ -190,6 +190,28 @@ public class FailedMediaSource extends BaseMediaSource implements ManagedMediaSo
         }
     }
 
+    /**
+     * The stream was not approved by the
+     * {@link org.schabi.newpipe.contentfilter.ContentFilter ContentFilter}.
+     */
+    public static final class ContentBlockedException extends FailedMediaSourceException {
+        private final boolean retryable;
+
+        public ContentBlockedException(final String message, final boolean retryable) {
+            super(message);
+            this.retryable = retryable;
+        }
+
+        /**
+         * Whether the check failed because of a temporary problem and may be retried.
+         *
+         * @return {@code true} if the stream may be checked again later
+         */
+        public boolean isRetryable() {
+            return retryable;
+        }
+    }
+
     private static Timeline makeSilentMediaTimeline(final long durationUs,
                                                     @NonNull final MediaItem mediaItem) {
         return new SinglePeriodTimeline(

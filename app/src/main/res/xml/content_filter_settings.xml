@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:title="@string/content_filter_title">
+
+    <SwitchPreferenceCompat
+        android:defaultValue="false"
+        android:key="@string/content_filter_enabled_key"
+        android:summary="@string/content_filter_enabled_summary"
+        android:title="@string/content_filter_enabled_title"
+        app:singleLineTitle="false"
+        app:iconSpaceReserved="false" />
+
+    <EditTextPreference
+        android:key="@string/content_filter_api_key_key"
+        android:title="@string/content_filter_api_key_title"
+        app:singleLineTitle="false"
+        app:iconSpaceReserved="false" />
+
+    <Preference
+        android:key="@string/content_filter_get_key_key"
+        android:summary="@string/content_filter_get_key_summary"
+        android:title="@string/content_filter_get_key_title"
+        app:singleLineTitle="false"
+        app:iconSpaceReserved="false" />
+
+    <SwitchPreferenceCompat
+        android:defaultValue="false"
+        android:key="@string/content_filter_strict_key"
+        android:summary="@string/content_filter_strict_summary"
+        android:title="@string/content_filter_strict_title"
+        app:singleLineTitle="false"
+        app:iconSpaceReserved="false" />
+
+    <SwitchPreferenceCompat
+        android:defaultValue="true"
+        android:key="@string/content_filter_block_unverifiable_key"
+        android:summary="@string/content_filter_block_unverifiable_summary"
+        android:title="@string/content_filter_block_unverifiable_title"
+        app:singleLineTitle="false"
+        app:iconSpaceReserved="false" />
+
+    <EditTextPreference
+        android:defaultValue="@string/content_filter_default_model"
+        android:key="@string/content_filter_model_key"
+        android:title="@string/content_filter_model_title"
+        app:singleLineTitle="false"
+        app:useSimpleSummaryProvider="true"
+        app:iconSpaceReserved="false" />
+
+    <Preference
+        android:key="@string/content_filter_clear_cache_key"
+        android:summary="@string/content_filter_clear_cache_summary"
+        android:title="@string/content_filter_clear_cache_title"
+        app:singleLineTitle="false"
+        app:iconSpaceReserved="false" />
+</PreferenceScreen>

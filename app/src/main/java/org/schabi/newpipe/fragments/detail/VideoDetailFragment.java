@@ -65,6 +65,9 @@ import com.google.android.material.tabs.TabLayout;
 
 import org.schabi.newpipe.App;
 import org.schabi.newpipe.R;
+import org.schabi.newpipe.contentfilter.ContentFilter;
+import org.schabi.newpipe.contentfilter.ContentFilterOverlay;
+import org.schabi.newpipe.contentfilter.FilterResult;
 import org.schabi.newpipe.database.stream.model.StreamEntity;
 import org.schabi.newpipe.databinding.FragmentVideoDetailBinding;
 import org.schabi.newpipe.download.DownloadDialog;
@@ -214,6 +217,11 @@ public final class VideoDetailFragment
     private final CompositeDisposable disposables = new CompositeDisposable();
     @Nullable
     private Disposable positionSubscriber = null;
+    @Nullable
+    private Disposable contentFilterCheck = null;
+    @Nullable
+    private ContentFilterOverlay contentFilterOverlay = null;
+    private boolean playWhenContentAllowed = false;
 
     private BottomSheetBehavior<FrameLayout> bottomSheetBehavior;
     private BottomSheetBehavior.BottomSheetCallback bottomSheetCallback;
@@ -421,6 +429,7 @@ public final class VideoDetailFragment
             currentWorker.dispose();
         }
         disposables.clear();
+        disposeContentFilterCheck();
         positionSubscriber = null;
         currentWorker = null;
         bottomSheetBehavior.removeBottomSheetCallback(bottomSheetCallback);
@@ -435,6 +444,8 @@ public final class VideoDetailFragment
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        disposeContentFilterCheck();
+        contentFilterOverlay = null;
         binding = null;
     }
 
@@ -476,6 +487,9 @@ public final class VideoDetailFragment
             }
         }));
         binding.detailThumbnailRootLayout.setOnClickListener(v -> {
+            if (!isAllowedByContentFilter()) {
+                return;
+            }
             autoPlayEnabled = true; // forcefully start playing
             // FIXME Workaround #7427
             if (isPlayerAvailable()) {
@@ -504,6 +518,9 @@ public final class VideoDetailFragment
             }
         }));
         binding.detailControlsDownload.setOnClickListener(v -> {
+            if (!isAllowedByContentFilter()) {
+                return;
+            }
             if (PermissionHelper.checkStoragePermissions(activity,
                     PermissionHelper.DOWNLOAD_DIALOG_REQUEST_CODE)) {
                 openDownloadDialog();
@@ -835,6 +852,7 @@ public final class VideoDetailFragment
 
         initTabs();
         currentInfo = null;
+        resetContentFilter();
         if (currentWorker != null) {
             currentWorker.dispose();
         }
@@ -847,6 +865,7 @@ public final class VideoDetailFragment
 
         initTabs();
         currentInfo = null;
+        resetContentFilter();
         if (currentWorker != null) {
             currentWorker.dispose();
         }
@@ -879,7 +898,12 @@ public final class VideoDetailFragment
                         }
 
                         if (isAutoplayEnabled() || forceFullscreen) {
-                            openVideoPlayerAutoFullscreen();
+                            if (ContentFilter.isAllowed(activity, result)) {
+                                openVideoPlayerAutoFullscreen();
+                            } else {
+                                // start playing as soon as the content filter approves it
+                                playWhenContentAllowed = true;
+                            }
                         }
                     }
                 }, throwable -> showError(new ErrorInfo(throwable, UserAction.REQUESTED_STREAM,
@@ -1061,6 +1085,9 @@ public final class VideoDetailFragment
     }
 
     private void openBackgroundPlayer(final boolean append) {
+        if (!isAllowedByContentFilter()) {
+            return;
+        }
         final boolean useExternalAudioPlayer = PreferenceManager
                 .getDefaultSharedPreferences(activity)
                 .getBoolean(activity.getString(R.string.use_external_audio_player_key), false);
@@ -1080,6 +1107,9 @@ public final class VideoDetailFragment
     }
 
     private void openPopupPlayer(final boolean append) {
+        if (!isAllowedByContentFilter()) {
+            return;
+        }
         if (!PermissionHelper.isPopupEnabledElseAsk(activity)) {
             return;
         }
@@ -1111,6 +1141,9 @@ public final class VideoDetailFragment
      *                                       in landscape and screen orientation is locked
      */
     public void openVideoPlayer(final boolean directlyFullscreenIfApplicable) {
+        if (!isAllowedByContentFilter()) {
+            return;
+        }
         if (directlyFullscreenIfApplicable
                 && !DeviceUtils.isLandscape(requireContext())
                 && PlayerHelper.globalScreenOrientationLocked(requireContext())) {
@@ -1230,6 +1263,125 @@ public final class VideoDetailFragment
         }
 
         return queue;
+    }
+
+    /*//////////////////////////////////////////////////////////////////////////
+    // Content filter
+    //////////////////////////////////////////////////////////////////////////*/
+
+    @Nullable
+    private ContentFilterOverlay getContentFilterOverlay() {
+        if (binding == null) {
+            return null;
+        }
+        if (contentFilterOverlay == null) {
+            contentFilterOverlay = new ContentFilterOverlay(binding.detailThumbnailRootLayout);
+        }
+        return contentFilterOverlay;
+    }
+
+    private void hideContentFilterOverlay() {
+        if (contentFilterOverlay != null) {
+            contentFilterOverlay.hide();
+        }
+    }
+
+    private void disposeContentFilterCheck() {
+        if (contentFilterCheck != null) {
+            contentFilterCheck.dispose();
+            contentFilterCheck = null;
+        }
+    }
+
+    private void resetContentFilter() {
+        disposeContentFilterCheck();
+        playWhenContentAllowed = false;
+        hideContentFilterOverlay();
+    }
+
+    /**
+     * Whether the current video may be played or downloaded. If not, the user is told why and,
+     * when the video was not checked yet (or the last check failed), a new check is started.
+     *
+     * @return {@code true} if the content filter is off or approved the current video
+     */
+    private boolean isAllowedByContentFilter() {
+        if (currentInfo == null || ContentFilter.isAllowed(activity, currentInfo)) {
+            return true;
+        }
+        final FilterResult cached = ContentFilter.getCachedResult(activity, currentInfo);
+        if (cached != null && cached.getStatus() == FilterResult.Status.BLOCKED) {
+            Toast.makeText(activity, R.string.content_filter_toast_blocked,
+                    Toast.LENGTH_SHORT).show();
+        } else {
+            startContentFilterCheckIfNeeded(currentInfo);
+            Toast.makeText(activity, R.string.content_filter_toast_checking,
+                    Toast.LENGTH_SHORT).show();
+        }
+        return false;
+    }
+
+    private void startContentFilterCheckIfNeeded(@NonNull final StreamInfo info) {
+        if (contentFilterCheck != null && !contentFilterCheck.isDisposed()) {
+            return; // already checking this video
+        }
+        final ContentFilterOverlay overlay = getContentFilterOverlay();
+        if (overlay == null) {
+            return;
+        }
+        overlay.showChecking(null);
+
+        final CompositeDisposable filterDisposables = new CompositeDisposable();
+        filterDisposables.add(ContentFilter.observeProgress(info)
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(overlay::showChecking,
+                        filterError -> Log.w(TAG, "Content filter progress failed", filterError)));
+        filterDisposables.add(ContentFilter.verify(activity, info)
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(filterResult -> onContentFilterResult(info, filterResult),
+                        filterError -> onContentFilterResult(info, FilterResult.error(
+                                String.valueOf(filterError.getMessage())))));
+        contentFilterCheck = filterDisposables;
+    }
+
+    private void onContentFilterResult(@NonNull final StreamInfo info,
+                                       @NonNull final FilterResult filterResult) {
+        disposeContentFilterCheck();
+        if (binding == null || currentInfo == null
+                || !currentInfo.getUrl().equals(info.getUrl())) {
+            return; // the user already moved on to another video
+        }
+
+        final ContentFilterOverlay overlay = getContentFilterOverlay();
+        switch (filterResult.getStatus()) {
+            case ALLOWED:
+                hideContentFilterOverlay();
+                CoilHelper.INSTANCE.loadDetailsThumbnail(binding.detailThumbnailImageView,
+                        info.getThumbnails());
+                animate(binding.detailThumbnailPlayButton, true, 200);
+                if (!isPlayerAvailable() || player.isStopped()) {
+                    updateOverlayData(info.getName(), info.getUploaderName(),
+                            info.getThumbnails());
+                }
+                if (playWhenContentAllowed) {
+                    playWhenContentAllowed = false;
+                    if (bottomSheetState != BottomSheetBehavior.STATE_HIDDEN) {
+                        openVideoPlayerAutoFullscreen();
+                    }
+                }
+                break;
+            case BLOCKED:
+                playWhenContentAllowed = false;
+                if (overlay != null) {
+                    overlay.showBlocked(filterResult.getMessage());
+                }
+                break;
+            default:
+                if (overlay != null) {
+                    overlay.showError(filterResult.getMessage());
+                }
+                break;
+        }
     }
 
     /*//////////////////////////////////////////////////////////////////////////
@@ -1536,7 +1688,12 @@ public final class VideoDetailFragment
 
         updateTabs(info);
 
-        animate(binding.detailThumbnailPlayButton, true, 200);
+        final boolean allowedByContentFilter = ContentFilter.isAllowed(activity, info);
+        if (allowedByContentFilter) {
+            animate(binding.detailThumbnailPlayButton, true, 200);
+        } else {
+            binding.detailThumbnailPlayButton.setVisibility(View.GONE);
+        }
         binding.detailVideoTitleView.setText(title);
 
         binding.detailSubChannelThumbnailView.setVisibility(View.GONE);
@@ -1613,13 +1770,22 @@ public final class VideoDetailFragment
         binding.detailSecondaryControlPanel.setVisibility(View.GONE);
 
         checkUpdateProgressInfo(info);
-        CoilHelper.INSTANCE.loadDetailsThumbnail(binding.detailThumbnailImageView,
-                info.getThumbnails());
+        if (allowedByContentFilter) {
+            hideContentFilterOverlay();
+            CoilHelper.INSTANCE.loadDetailsThumbnail(binding.detailThumbnailImageView,
+                    info.getThumbnails());
+        } else {
+            // don't show any picture of the video before the content filter approved it
+            CoilUtils.dispose(binding.detailThumbnailImageView);
+            binding.detailThumbnailImageView.setImageDrawable(null);
+            startContentFilterCheckIfNeeded(info);
+        }
         showMetaInfoInTextView(info.getMetaInfo(), binding.detailMetaInfoTextView,
                 binding.detailMetaInfoSeparator, disposables);
 
         if (!isPlayerAvailable() || player.isStopped()) {
-            updateOverlayData(info.getName(), info.getUploaderName(), info.getThumbnails());
+            updateOverlayData(info.getName(), info.getUploaderName(),
+                    allowedByContentFilter ? info.getThumbnails() : List.<Image>of());
         }
 
         if (!info.getErrors().isEmpty()) {
@@ -2276,6 +2442,7 @@ public final class VideoDetailFragment
         playerHolder.stopService();
         setInitialData(0, null, "", null);
         currentInfo = null;
+        resetContentFilter();
         updateOverlayData(null, null, List.of());
     }
 

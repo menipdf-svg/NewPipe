@@ -57,6 +57,16 @@ configure<ApplicationExtension> {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // A fixed debug key, so that APKs built by GitHub Actions can be installed over each other
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+
     buildTypes {
         debug {
             isDebuggable = true
@@ -342,7 +352,7 @@ aboutLibraries {
     }
     library {
         exclusionPatterns = listOf(
-            Pattern.compile("^com\\.github\\.TeamNewPipe:NewPipeExtractor$"),
+            Pattern.compile("^com\\.github\\.(TeamNewPipe|menipdf-svg):NewPipeExtractor$"),
             Pattern.compile("^com\\.evernote:android-state$")
         )
     }
