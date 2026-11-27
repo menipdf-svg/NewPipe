@@ -91,6 +91,9 @@ public final class TabsJsonHelper {
 
     /**
      * The "live" tab is not offered, and removed from saved tabs.
+     *
+     * @param tab a saved tab
+     * @return whether the tab is the "live" kiosk
      */
     private static boolean isLiveKiosk(final Tab tab) {
         return tab instanceof Tab.KioskTab

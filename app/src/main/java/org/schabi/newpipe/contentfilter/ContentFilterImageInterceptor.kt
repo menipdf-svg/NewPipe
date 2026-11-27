@@ -49,6 +49,9 @@ class ContentFilterImageInterceptor(private val context: Context) : Interceptor 
         }
     }
 
-    private fun hidden(request: ImageRequest): ImageResult =
-        SuccessResult(image = black, request = request, dataSource = DataSource.MEMORY)
+    private fun hidden(request: ImageRequest): ImageResult = SuccessResult(
+        image = black,
+        request = request,
+        dataSource = DataSource.MEMORY
+    )
 }
