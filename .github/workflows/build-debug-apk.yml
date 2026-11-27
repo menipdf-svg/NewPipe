@@ -2,7 +2,7 @@ name: Build debug APK
 
 on:
   push:
-    branches: [ "hebrew-subtitles" ]
+    branches: [ "dev", "hebrew-subtitles", "content-filter" ]
   workflow_dispatch:
 
 jobs:
@@ -23,5 +23,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: newpipe-hebrew-subtitles-debug
+          name: newpipe-debug-${{ github.ref_name }}
           path: app/build/outputs/apk/debug/*.apk

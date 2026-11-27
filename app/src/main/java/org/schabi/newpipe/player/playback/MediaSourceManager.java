@@ -9,6 +9,7 @@ import androidx.collection.ArraySet;
 
 import org.reactivestreams.Subscriber;
 import org.reactivestreams.Subscription;
+import org.schabi.newpipe.contentfilter.ContentFilter;
 import org.schabi.newpipe.extractor.exceptions.ExtractionException;
 import org.schabi.newpipe.player.mediaitem.MediaItemTag;
 import org.schabi.newpipe.player.mediasource.FailedMediaSource;
@@ -38,6 +39,7 @@ import io.reactivex.rxjava3.internal.subscriptions.EmptySubscription;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 import io.reactivex.rxjava3.subjects.PublishSubject;
 
+import static org.schabi.newpipe.player.mediasource.FailedMediaSource.ContentBlockedException;
 import static org.schabi.newpipe.player.mediasource.FailedMediaSource.MediaSourceResolutionException;
 import static org.schabi.newpipe.player.mediasource.FailedMediaSource.StreamInfoLoadException;
 import static org.schabi.newpipe.player.playqueue.PlayQueue.DEBUG;
@@ -421,6 +423,8 @@ public class MediaSourceManager {
 
     private Single<ManagedMediaSource> getLoadedMediaSource(@NonNull final PlayQueueItem stream) {
         return stream.getStream()
+                // content filter: the stream is only resolved once it was approved
+                .flatMap(ContentFilter::gate)
                 .map(streamInfo -> Optional
                         .ofNullable(playbackListener.sourceOf(stream, streamInfo))
                         .<ManagedMediaSource>flatMap(source ->
@@ -444,6 +448,15 @@ public class MediaSourceManager {
                         })
                 )
                 .onErrorReturn(throwable -> {
+                    if (throwable instanceof ContentBlockedException) {
+                        final ContentBlockedException blocked =
+                                (ContentBlockedException) throwable;
+                        // blocked streams are skipped; failed checks may be retried later
+                        return blocked.isRetryable()
+                                ? FailedMediaSource.of(stream, blocked,
+                                        TimeUnit.MILLISECONDS.convert(30, TimeUnit.SECONDS))
+                                : FailedMediaSource.of(stream, blocked);
+                    }
                     if (throwable instanceof ExtractionException) {
                         return FailedMediaSource.of(stream, new StreamInfoLoadException(throwable));
                     }

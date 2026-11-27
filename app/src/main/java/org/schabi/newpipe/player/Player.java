@@ -58,6 +58,7 @@ import android.media.AudioManager;
 import android.support.v4.media.session.MediaSessionCompat;
 import android.util.Log;
 import android.view.LayoutInflater;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -84,6 +85,7 @@ import com.google.android.exoplayer2.video.VideoSize;
 
 import org.schabi.newpipe.MainActivity;
 import org.schabi.newpipe.R;
+import org.schabi.newpipe.contentfilter.ContentFilter;
 import org.schabi.newpipe.databinding.PlayerBinding;
 import org.schabi.newpipe.error.ErrorInfo;
 import org.schabi.newpipe.error.ErrorUtil;
@@ -1388,7 +1390,13 @@ public final class Player implements PlaybackListener, Listener {
                             .flatMap(MediaItemTag::getMaybeAudioTrack).orElse(null);
             currentMetadata = tag;
 
-            if (!currentMetadata.getErrors().isEmpty()) {
+            final String blockedReason =
+                    ContentFilter.getBlockedReason(currentMetadata.getErrors());
+            if (blockedReason != null) {
+                // blocked by the content filter: no error notification, just tell the user
+                Toast.makeText(context, context.getString(R.string.content_filter_player_blocked,
+                        currentMetadata.getTitle(), blockedReason), Toast.LENGTH_LONG).show();
+            } else if (!currentMetadata.getErrors().isEmpty()) {
                 // new errors might have been added even if previousInfo == tag.getMaybeStreamInfo()
                 final ErrorInfo errorInfo = new ErrorInfo(
                         currentMetadata.getErrors(),
