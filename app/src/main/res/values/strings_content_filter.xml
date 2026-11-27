@@ -8,6 +8,7 @@
     <string name="content_filter_strict_key" translatable="false">content_filter_strict</string>
     <string name="content_filter_block_unverifiable_key" translatable="false">content_filter_block_unverifiable</string>
     <string name="content_filter_clear_cache_key" translatable="false">content_filter_clear_cache</string>
+    <string name="content_filter_share_logs_key" translatable="false">content_filter_share_logs</string>
     <string name="content_filter_default_model" translatable="false">gemini-flash-lite-latest</string>
     <string name="content_filter_api_key_url" translatable="false">https://aistudio.google.com/apikey</string>
 
@@ -29,6 +30,11 @@
     <string name="content_filter_clear_cache_title" translatable="false">נקה את רשימת הסרטונים שנבדקו</string>
     <string name="content_filter_clear_cache_summary" translatable="false">כל הסרטונים ייבדקו מחדש בפעם הבאה</string>
     <string name="content_filter_cache_cleared" translatable="false">הרשימה נוקתה</string>
+    <string name="content_filter_share_logs_title" translatable="false">שיתוף לוגים</string>
+    <string name="content_filter_share_logs_summary" translatable="false">יוצר קובץ עם יומן האפליקציה כדי לבדוק תקלות, ופותח חלון שיתוף (מפתח ה-API מוסתר)</string>
+    <string name="content_filter_logs_collecting" translatable="false">אוסף לוגים…</string>
+    <string name="content_filter_logs_failed" translatable="false">לא הצלחתי לאסוף לוגים: %1$s</string>
+    <string name="content_filter_logs_share_title" translatable="false">שיתוף לוגים</string>
     <string name="content_filter_enable_needs_key" translatable="false">כדי שהסינון יעבוד צריך להזין מפתח Gemini</string>
 
     <!-- Video screen and player -->

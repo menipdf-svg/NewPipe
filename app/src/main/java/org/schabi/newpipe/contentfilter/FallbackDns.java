@@ -55,6 +55,8 @@ final class FallbackDns implements Dns {
                 try {
                     final List<InetAddress> addresses = resolve(resolver, hostname);
                     if (!addresses.isEmpty()) {
+                        Log.i(TAG, "Resolved " + hostname + " with " + resolver + ": "
+                                + addresses);
                         return addresses;
                     }
                 } catch (final IOException | JSONException e) {

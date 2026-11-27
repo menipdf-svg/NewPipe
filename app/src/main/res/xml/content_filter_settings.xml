@@ -54,4 +54,11 @@
         android:title="@string/content_filter_clear_cache_title"
         app:singleLineTitle="false"
         app:iconSpaceReserved="false" />
+
+    <Preference
+        android:key="@string/content_filter_share_logs_key"
+        android:summary="@string/content_filter_share_logs_summary"
+        android:title="@string/content_filter_share_logs_title"
+        app:singleLineTitle="false"
+        app:iconSpaceReserved="false" />
 </PreferenceScreen>

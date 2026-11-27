@@ -128,6 +128,10 @@ final class ContentFilterChecker {
                     context.getString(R.string.content_filter_reason_unverifiable));
         }
 
+        Log.i(TAG, "Checking [" + info.getName() + "] " + info.getUrl() + ": duration="
+                + info.getDuration() + "s, frames=" + frames.size() + ", storyboard="
+                + hasStoryboard + ", model=" + model + ", strict=" + strict);
+        final long startMillis = System.currentTimeMillis();
         final GeminiClient gemini = new GeminiClient(context, client, apiKey, model);
         int checked = 0;
         int loaded = 0;
@@ -146,9 +150,14 @@ final class ContentFilterChecker {
                     }
                 }
 
+                Log.i(TAG, "Loaded " + images.size() + " of " + batch.size() + " frames after "
+                        + (System.currentTimeMillis() - startMillis) + " ms");
                 if (!images.isEmpty()) {
                     loaded += images.size();
                     final GeminiClient.Verdict verdict = gemini.findWomen(images, strict);
+                    Log.i(TAG, "Gemini answered after " + (System.currentTimeMillis()
+                            - startMillis) + " ms: unsafe=" + verdict.isUnsafe()
+                            + ", women in images " + verdict.getHits());
                     if (verdict.isUnsafe()) {
                         return FilterResult.blocked(
                                 context.getString(R.string.content_filter_reason_unsafe));
