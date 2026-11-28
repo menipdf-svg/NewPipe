@@ -71,8 +71,6 @@ object CoilHelper {
         target: Target
     ): Disposable {
         val url = ImageStrategy.choosePreferredImage(images)
-        // only used while playing, which means the video was approved already
-        ImageFilter.markAllowed(context, url)
         val request =
             getImageRequest(context, url, R.drawable.placeholder_thumbnail_video)
                 .target(target)
